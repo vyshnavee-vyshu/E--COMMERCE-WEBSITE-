@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>E-Commerce Portal</title>
+<style>
+    body {
+        background: #181828;
+        color: #e0e0ff;
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+    }
+    nav {
+        background: linear-gradient(90deg, #0d0d1b, #232356, #7036a9);
+        padding: 12px 0;
+        box-shadow: 0 3px 8px rgba(112, 54, 169, 0.7);
+    }
+    nav ul {
+        list-style: none;
+        display: flex;
+        justify-content: center;
+        gap: 35px;
+        margin: 0;
+        padding: 0;
+    }
+    nav li {
+        display: inline;
+    }
+    nav a {
+        color: #dab6fc;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 1.15em;
+        cursor: pointer;
+        padding: 6px 12px;
+        border-radius: 6px;
+        transition: background-color 0.3s;
+    }
+    nav a:hover {
+        background-color: #4c3b74;
+    }
+    .section {
+        display: none;
+        padding: 30px 30px 50px 30px;
+        animation: fadeIn 0.3s ease-in-out;
+        max-width: 1200px;
+        margin: auto;
+    }
+    .section.active {
+        display: block;
+    }
+    h1, h2 {
+        color: #b39ddb;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    #productList {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 25px;
+        justify-content: center;
+    }
+    .product {
+        background: #232356;
+        border-radius: 12px;
+        padding: 20px;
+        width: 220px;
+        box-shadow: 0 0 12px #7036a988;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: transform 0.25s ease;
+    }
+    .product:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 0 18px #a174d5cc;
+    }
+    .product img {
+        width: 180px;
+        height: 140px;
+        border-radius: 12px;
+        margin-bottom: 13px;
+        object-fit: contain;
+        background: #101016;
+        padding: 8px;
+        box-shadow: inset 0 0 8px #4b3a86cc;
+    }
+    .product h3 {
+        margin: 0 0 12px 0;
+        font-weight: 600;
+        font-size: 1.1em;
+        text-align: center;
+    }
+    button {
+        background: #7036a9;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        margin: 6px 0;
+        padding: 10px 15px;
+        cursor: pointer;
+        font-size: 1em;
+        width: 100%;
+        transition: background 0.3s;
+    }
+    button:hover {
+        background: #45286b;
+    }
+    input, .commentInput {
+        margin: 8px 0 12px 0;
+        padding: 9px;
+        border-radius: 8px;
+        border: 1.8px solid #7036a9;
+        background: #101016;
+        color: #fff;
+        width: 100%;
+        box-sizing: border-box;
+        font-size: 1em;
+        font-family: 'Segoe UI', sans-serif;
+        outline-offset: 2px;
+        transition: border-color 0.3s;
+    }
+    input:focus, .commentInput:focus {
+        border-color: #a174d5;
+    }
+    .comments {
+        max-height: 100px;
+        overflow-y: auto;
+        width: 100%;
+        border-top: 1px solid #4c3b74;
+        padding-top: 10px;
+        box-sizing: border-box;
+    }
+    .comments div {
+        background-color: #12122e;
+        margin: 5px 0;
+        padding: 7px 12px;
+        border-radius: 6px;
+        color: #c1baff;
+        font-size: 0.9em;
+        word-wrap: break-word;
+    }
+    #registerError, #loginError {
+        color: #ff5555;
+        margin-top: 12px;
+        font-weight: 600;
+        text-align: center;
+    }
+    #reportStatus {
+        text-align: center;
+        font-weight: 600;
+        margin-top: 12px;
+    }
+    @media (max-width: 700px) {
+        #productList {
+            flex-direction: column;
+            align-items: center;
+        }
+        .product {
+            width: 90%;
+        }
+    }
+    @keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+    }
+</style>
+</head>
+<body>
+<nav>
+    <ul>
+        <li><a onclick="showSection('home')">Home</a></li>
+        <li><a onclick="showSection('products')">Products</a></li>
+        <li><a onclick="showSection('contact')">Contact Us</a></li>
+        <li><a onclick="showSection('about')">About Us</a></li>
+    </ul>
+</nav>
+
+<section id="home" class="section active">
+    <h1>Welcome to BlackBluePurple Mart!</h1>
+    <button onclick="showSection('register')">Register</button>
+    <button onclick="showSection('login')">Login</button>
+</section>
+
+<section id="register" class="section">
+    <h2>Register</h2>
+    <form id="registerForm">
+        <input type="text" id="regName" placeholder="Name" required />
+        <input type="email" id="regEmail" placeholder="Email" required />
+        <input type="password" id="regPassword" placeholder="Password" required />
+        <button type="submit">Sign Up</button>
+    </form>
+    <div id="registerError"></div>
+</section>
+
+<section id="login" class="section">
+    <h2>Login</h2>
+    <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Email" required />
+        <input type="password" id="loginPassword" placeholder="Password" required />
+        <button type="submit">Login</button>
+    </form>
+    <div id="loginError"></div>
+</section>
+
+<section id="products" class="section">
+    <h2>Product Items</h2>
+    <div id="productList">
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/727/727245.png" alt="Wireless Headphones" />
+            <h3>Wireless Headphones</h3>
+            <button onclick="addToWishlist('Wireless Headphones')">Add to Wishlist</button>
+            <button onclick="addToOrder('Wireless Headphones')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/585/585277.png" alt="Smart Watch" />
+            <h3>Smart Watch</h3>
+            <button onclick="addToWishlist('Smart Watch')">Add to Wishlist</button>
+            <button onclick="addToOrder('Smart Watch')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/3405/3405802.png" alt="Bluetooth Speaker" />
+            <h3>Bluetooth Speaker</h3>
+            <button onclick="addToWishlist('Bluetooth Speaker')">Add to Wishlist</button>
+            <button onclick="addToOrder('Bluetooth Speaker')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/1077/1077114.png" alt="Smartphone X" />
+            <h3>Smartphone X</h3>
+            <button onclick="addToWishlist('Smartphone X')">Add to Wishlist</button>
+            <button onclick="addToOrder('Smartphone X')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/2485/2485807.png" alt="Laptop Pro" />
+            <h3>Laptop Pro</h3>
+            <button onclick="addToWishlist('Laptop Pro')">Add to Wishlist</button>
+            <button onclick="addToOrder('Laptop Pro')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/4291/4291683.png" alt="Gaming Console" />
+            <h3>Gaming Console</h3>
+            <button onclick="addToWishlist('Gaming Console')">Add to Wishlist</button>
+            <button onclick="addToOrder('Gaming Console')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/2991/2991148.png" alt="4K TV" />
+            <h3>4K TV</h3>
+            <button onclick="addToWishlist('4K TV')">Add to Wishlist</button>
+            <button onclick="addToOrder('4K TV')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/2907/2907248.png" alt="Tablet S" />
+            <h3>Tablet S</h3>
+            <button onclick="addToWishlist('Tablet S')">Add to Wishlist</button>
+            <button onclick="addToOrder('Tablet S')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/149/149212.png" alt="Wireless Mouse" />
+            <h3>Wireless Mouse</h3>
+            <button onclick="addToWishlist('Wireless Mouse')">Add to Wishlist</button>
+            <button onclick="addToOrder('Wireless Mouse')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+
+        <div class="product">
+            <img src="https://cdn-icons-png.flaticon.com/512/565/565143.png" alt="Mechanical Keyboard" />
+            <h3>Mechanical Keyboard</h3>
+            <button onclick="addToWishlist('Mechanical Keyboard')">Add to Wishlist</button>
+            <button onclick="addToOrder('Mechanical Keyboard')">Order</button>
+            <input type="text" placeholder="Comment" class="commentInput" />
+            <button onclick="addComment(this)">Add Comment</button>
+            <div class="comments"></div>
+        </div>
+    </div>
+</section>
+
+<section id="contact" class="section">
+    <h2>Contact Us</h2>
+    <p>Email: support@bbp-mart.com</p>
+    <p>Call: 1800-123-4567</p>
+    <input type="text" maxlength="200" placeholder="Report an issue" id="reportInput" />
+    <button onclick="submitReport()">Submit Report</button>
+    <div id="reportStatus"></div>
+</section>
+
+<section id="about" class="section">
+    <h2>About Us</h2>
+    <p>This portal helps you shop for the latest electronics, fashion, and more in a sleek black, blue, and purple themed environment.</p>
+</section>
+
+<section id="orders" class="section">
+    <h2>Orders List</h2>
+    <ul id="orderList"></ul>
+</section>
+
+<section id="wishlist" class="section">
+    <h2>Wishlist</h2>
+    <ul id="wishlist"></ul>
+</section>
+
+<script>
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    document.getElementById('registerForm').onsubmit = function (e) {
+        e.preventDefault();
+        let name = document.getElementById('regName').value.trim(),
+            email = document.getElementById('regEmail').value.trim(),
+            password = document.getElementById('regPassword').value.trim(),
+            error = "";
+        if (name.length < 3) error += "Name must be at least 3 chars. ";
+        if (!email.match(/^\S+@\S+\.\S+$/)) error += "Invalid Email. ";
+        if (password.length < 6) error += "Password must be at least 6 chars.";
+        document.getElementById('registerError').textContent = error;
+        if (!error) {
+            alert('Registration Successful!');
+            showSection('login');
+            this.reset();
+            document.getElementById('registerError').textContent = "";
+        }
+    };
+
+    document.getElementById('loginForm').onsubmit = function(e) {
+        e.preventDefault();
+        let email = document.getElementById('loginEmail').value.trim(),
+            password = document.getElementById('loginPassword').value.trim(),
+            error = "";
+        if (!email.match(/^\S+@\S+\.\S+$/)) error += "Invalid Email. ";
+        if (!password) error += "Password required.";
+        document.getElementById('loginError').textContent = error;
+        if (!error) {
+            alert('Login Successful!');
+            showSection('products');
+            this.reset();
+            document.getElementById('loginError').textContent = "";
+        }
+    };
+
+    const orderList = [];
+    const wishList = [];
+
+    function addToOrder(name) {
+        orderList.push(name);
+        updateLists();
+        showSection('orders');
+    }
+    function addToWishlist(name) {
+        wishList.push(name);
+        updateLists();
+        showSection('wishlist');
+    }
+    function updateLists() {
+        document.getElementById('orderList').innerHTML =
+            orderList.map(item => `<li>${item}</li>`).join('');
+        document.getElementById('wishlist').innerHTML =
+            wishList.map(item => `<li>${item}</li>`).join('');
+    }
+
+    function addComment(btn) {
+        const commentInput = btn.parentElement.querySelector('.commentInput');
+        const commentText = commentInput.value.trim();
+        if (!commentText) return;
+        const commentDiv = btn.parentElement.parentElement.querySelector('.comments');
+        const commentEl = document.createElement('div');
+        commentEl.textContent = commentText;
+        commentDiv.appendChild(commentEl);
+        commentInput.value = '';
+    }
+
+    function submitReport() {
+        const input = document.getElementById('reportInput');
+        const status = document.getElementById('reportStatus');
+        if (input.value.trim().length === 0) {
+            status.style.color = '#ff5555';
+            status.textContent = 'Please enter a report before submitting.';
+            return;
+        }
+        status.style.color = '#aaffaa';
+        status.textContent = 'Report successfully submitted. Thank you!';
+        input.value = '';
+    }
+</script>
+</body>
+</html>
